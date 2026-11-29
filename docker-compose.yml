@@ -3,12 +3,12 @@ services:
     image: postgres:16
     environment:
       POSTGRES_DB: spring_tasks
-      POSTGRES_USER: ${DB_USER:-spring}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-spring}
+      POSTGRES_USER: ${DB_USER:?DB_USER is not set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5433:5432"      
+      - "5433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -19,13 +19,13 @@ services:
     build: .
     depends_on:
       db:
-        condition: service_healthy   
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/spring_tasks
-      DB_USER: ${DB_USER:-spring}
-      DB_PASSWORD: ${DB_PASSWORD:-spring}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-please-change-0123456789}
+      DB_USER: ${DB_USER:?DB_USER is not set}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
     ports:
       - "8081:8081"
     restart: unless-stopped
